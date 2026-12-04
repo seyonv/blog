@@ -68,6 +68,7 @@ b, strong { font-weight: 700; }
 .title-page .stand { margin: 0 0 1.2rem; font-size: 1.06rem; line-height: 1.5; hyphens: manual; }
 .title-page .byline { font-size: 0.88rem; color: var(--soft); margin: 0; }
 .title-page .byline time { white-space: nowrap; }
+.title-page .byline .draft { margin-left: 0.3em; padding: 0 0.35em; border: 1px solid var(--faint); border-radius: 3px; font-size: 0.8rem; }
 .title-page .reading { font-size: 0.88rem; color: var(--soft); margin: 0.15rem 0 0; }
 .title-page .links { font-size: 0.88rem; margin: 0.3rem 0 0; color: var(--soft); }
 .title-page .links a { margin-right: 0.8rem; }
@@ -88,6 +89,12 @@ section.prop { margin: 3.6rem auto 0; }
 }
 .prop-head .no { display: inline-block; min-width: 1.6rem; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
 .prop-head { position: relative; }
+/* subsections sit inside their section, a step smaller each level down */
+section.sub { margin: 2.6rem auto 0; }
+section.sub section.sub { margin-top: 2rem; }
+h3.prop-head { font-size: 1.2rem; line-height: 1.3; margin-bottom: 0.9rem; }
+h4.prop-head { font-size: 1.05rem; line-height: 1.35; margin-bottom: 0.75rem; }
+h3.prop-head .no, h4.prop-head .no { min-width: 0; margin-right: 0.6em; font-weight: 400; }
 
 /* the "#" in the gutter beside a heading: shown when the heading is pointed at, or reached by Tab */
 .anchor {
@@ -104,8 +111,8 @@ section.prop { margin: 3.6rem auto 0; }
 .copied.on { opacity: 1; }
 
 /* what a link lands on stands clear of the top of the screen, and of the bar on a narrow one */
-[id], h2 { scroll-margin-top: 1.5rem; }
-@media (max-width: 1279px) { [id], h2 { scroll-margin-top: 3.8rem; } }
+[id], h2, h3, h4 { scroll-margin-top: 1.5rem; }
+@media (max-width: 1279px) { [id], h2, h3, h4 { scroll-margin-top: 3.8rem; } }
 .col h3 { font-weight: 700; font-size: 1rem; margin: 2rem 0 0.6rem; }
 
 /* ------------------------------------------------------------------ maths
@@ -329,13 +336,24 @@ svg.lit-some .tw:not(.is-lit) { opacity: 0.18; }
 .toc .t, .bar-panel .t { grid-column: 2; }
 .toc a[aria-current="true"], .bar-panel a[aria-current="true"] { color: var(--ink); }
 .toc-end, .bar-panel .toc-end { margin-top: 0.9rem !important; }
+.toc a.is-parent, .bar-panel a.is-parent { color: var(--ink); }
+/* a section's subsections hang under its title, not its number, a little smaller */
+.toc .toc-sub, .bar-panel .toc-sub { padding-left: 1.35rem; font-size: 0.8rem; }
+.toc .toc-sub a, .bar-panel .toc-sub a { grid-template-columns: 1.7rem 1fr; padding: 0.12rem 0; }
+.toc .toc-sub .toc-sub, .bar-panel .toc-sub .toc-sub { padding-left: 1.7rem; }
+.toc .toc-sub .toc-sub a, .bar-panel .toc-sub .toc-sub a { grid-template-columns: max-content 1fr; column-gap: 0.6em; }
+/* with the script, only the section being read is open; what opens fades in, and nothing moves */
+.toc.is-live .toc-sub { display: none; }
+.toc.is-live li.is-open > .toc-sub { display: block; }
+.toc li.is-fresh > .toc-sub { animation: toc-open 150ms var(--ease-out); }
+@keyframes toc-open { from { opacity: 0; } }
 @media (hover: hover) and (pointer: fine) { .toc a:hover, .bar-panel a:hover { color: var(--ink); } }
 
 @media (min-width: 1280px) {
   .toc { display: block; position: sticky; top: -1.2rem; height: 0; z-index: 2; }
   .toc-in {
-    position: absolute; top: 3.6rem; right: calc(50% + var(--measure) / 2 + 2.2rem);
-    width: min(13rem, calc(50% - var(--measure) / 2 - 3.4rem));
+    position: absolute; top: 3.6rem; right: calc(50% + var(--measure) / 2 + 1.7rem);
+    width: min(13rem, calc(50% - var(--measure) / 2 - 1.9rem));
     max-height: calc(100vh - 4.8rem); overflow-y: auto; scrollbar-width: none;
     font-size: 0.85rem; transition: opacity 200ms ease-out;
   }
@@ -372,10 +390,12 @@ svg.lit-some .tw:not(.is-lit) { opacity: 0.18; }
 }
 .bar-panel.on { opacity: 1; transform: none; }
 .bar-panel a { padding: 0.32rem 0; }
+.bar-panel .toc-sub a { padding: 0.26rem 0; }
 @media (min-width: 1280px) { .bar { display: none !important; } }
 @media (prefers-reduced-motion: reduce) {
   .bar, .bar.on, .bar-panel { transition: none; }
   .rail .mark, .toc-in { transition: none; }
+  .toc li.is-fresh > .toc-sub { animation: none; }
 }
 
 /* ------------------------------------------------------------------ previews

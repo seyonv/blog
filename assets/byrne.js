@@ -54,7 +54,7 @@
   // A figure is found by its id, fig-F2, so a table set as a figure (fig-T1) can be a twin too.
   let lit = null; // { key, scopes }
   function scopesOf(el) {
-    const scopes = [el.closest("section") || doc.body];
+    const scopes = [el.closest("section.prop") || el.closest("section") || doc.body];
     const marked = el.closest("[data-twins]");
     if (marked) {
       const fig = doc.getElementById("fig-" + marked.getAttribute("data-twins"));
@@ -157,11 +157,12 @@
   };
 
   // ------------------------------------------------------------------ the contents
-  // The build writes the contents as a list of links. Here the list follows the reader: the entry
-  // for the section being read goes to full ink, a mark on the rail slides beside it, and the rail
-  // fills as the page goes by. On a narrow screen a bar at the top names the section and opens the
-  // same list in a panel. A heading is the current section once it passes a line a quarter of the
-  // way down the screen.
+  // The build writes the contents as a tree of links. Here the list follows the reader: the entry
+  // for the deepest heading being read goes to full ink, and so do the sections it sits in; a mark
+  // on the rail slides beside it, and the rail fills as the page goes by. Only the section being
+  // read shows its subsections, and only the subsection being read shows its own. On a narrow
+  // screen a bar at the top names the heading and opens the whole tree in a panel. A heading is
+  // being read once it passes a line a quarter of the way down the screen.
   const media = (q, fallback) => (root.matchMedia ? root.matchMedia(q) : { matches: fallback });
   const reduce = media("(prefers-reduced-motion: reduce)", false);
   const wide = media("(min-width: 1280px)", true);
@@ -174,41 +175,85 @@
     const tocIn = toc.querySelector(".toc-in");
     const mark = toc.querySelector(".rail .mark");
     const fill = toc.querySelector(".rail .fill");
-    const entries = [];
-    toc.querySelectorAll("a").forEach((a) => {
-      const target = doc.getElementById(a.getAttribute("href").slice(1));
-      const head = target && (target.matches("h2") ? target : target.querySelector("h2"));
-      if (!head) return;
-      head.setAttribute("tabindex", "-1");
-      entries.push({ a, head });
-    });
-    if (!entries.length) return;
-
     const bar = doc.querySelector(".bar");
     const button = bar.querySelector(".bar-btn");
     const panel = bar.querySelector(".bar-panel");
     const now = bar.querySelector(".bar-now");
-    list.querySelectorAll("ol, ul").forEach((l) => panel.appendChild(l.cloneNode(true)));
+    list.querySelectorAll(":scope > ol, :scope > ul").forEach((l) => panel.appendChild(l.cloneNode(true)));
     const panelLinks = Array.prototype.slice.call(panel.querySelectorAll("a"));
     const title = doc.querySelector(".title-page h1");
+
+    // One entry per heading: its link in the margin, its twin in the panel, and the entry it sits under.
+    const entries = [];
+    toc.querySelectorAll("a").forEach((a, k) => {
+      const target = doc.getElementById(a.getAttribute("href").slice(1));
+      const head = target && (target.matches("h2, h3, h4") ? target : target.querySelector(":scope > h2, :scope > h3, :scope > h4"));
+      if (!head) return;
+      head.setAttribute("tabindex", "-1");
+      entries.push({ a, p: panelLinks[k], head, li: a.parentNode, up: null });
+    });
+    if (!entries.length) return;
+    entries.forEach((e) => {
+      const li = e.li.parentNode.closest("li");
+      e.up = entries.find((x) => x.li === li) || null;
+    });
+    // In the order they come on the page, which the list's order need not be.
+    entries.sort((x, y) => (x.head.compareDocumentPosition(y.head) & root.Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    toc.classList.add("is-live");
     bar.hidden = false;
 
-    let active = null;
+    // The entries that are open: the one being read and the ones above it. While the pointer is on
+    // the list nothing closes, so no entry moves out from under it; it closes when the pointer leaves.
+    let pointerIn = false;
+    function openTo(chain, first) {
+      entries.forEach((e) => {
+        const on = chain.indexOf(e) >= 0;
+        const was = e.li.classList.contains("is-open");
+        e.li.classList.toggle("is-fresh", on && !was && !first);
+        if (on || !pointerIn) e.li.classList.toggle("is-open", on);
+      });
+    }
+    function place() {
+      const e = entries[active];
+      if (!e) return;
+      mark.style.height = e.a.offsetHeight + "px";
+      mark.style.transform = "translateY(" + (e.a.offsetTop - mark.parentNode.offsetTop) + "px)";
+    }
+
+    // Until the observer first reports, the page is still being laid out: nothing animates.
+    let active = null, ready = !root.IntersectionObserver;
     function setActive(i) {
       if (i === active) return;
-      const first = active === null;
+      const first = active === null || !ready;
       active = i;
+      const chain = [];
+      for (let e = entries[i]; e; e = e.up) chain.push(e);
       entries.forEach((e, j) => {
-        [e.a, panelLinks[j]].forEach((a) => (j === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+        [e.a, e.p].forEach((a) => {
+          if (j === i) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+          a.classList.toggle("is-parent", j !== i && chain.indexOf(e) >= 0);
+        });
       });
+      openTo(chain, first);
       now.innerHTML = i >= 0 ? entries[i].a.innerHTML : title ? title.textContent : "";
       if (i < 0) return (mark.style.height = "0");
       // The first placing is not animated: the mark is simply there.
       if (first) mark.style.transition = "none";
-      mark.style.height = entries[i].a.offsetHeight + "px";
-      mark.style.transform = "translateY(" + (entries[i].a.offsetTop - mark.parentNode.offsetTop) + "px)";
+      place();
       if (first) root.requestAnimationFrame(() => (mark.style.transition = ""));
     }
+    tocIn.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse" && hover.matches) pointerIn = true;
+    });
+    tocIn.addEventListener("pointerleave", () => {
+      if (!pointerIn) return;
+      pointerIn = false;
+      const chain = [];
+      for (let e = entries[active]; e; e = e.up) chain.push(e);
+      openTo(chain, false);
+      place();
+    });
     // Each heading is watched against a band that runs from far above the screen down to the line,
     // so a heading is in the band exactly when it has gone above the line, however fast the jump.
     const above = entries.map(() => false);
@@ -260,6 +305,7 @@
       const io = new root.IntersectionObserver((es) => {
         es.forEach((en) => (above[heads.indexOf(en.target)] = en.isIntersecting));
         current();
+        ready = true;
       }, { rootMargin: "100000px 0px -75% 0px" });
       heads.forEach((h) => io.observe(h));
     }
@@ -284,7 +330,7 @@
       panel.hidden = false;
       button.setAttribute("aria-expanded", "true");
       root.requestAnimationFrame(() => panel.classList.add("on"));
-      (panelLinks[active] || panelLinks[0]).focus({ preventScroll: true });
+      (entries[active] ? entries[active].p : panelLinks[0]).focus({ preventScroll: true });
     }
     function close(returnFocus) {
       if (panel.hidden) return;
@@ -320,7 +366,7 @@
     }
     entries.forEach((en, j) => {
       en.a.addEventListener("click", (e) => go(e, j));
-      panelLinks[j].addEventListener("click", (e) => go(e, j));
+      en.p.addEventListener("click", (e) => go(e, j));
     });
 
     current();
