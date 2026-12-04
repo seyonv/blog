@@ -1,0 +1,88 @@
+/* kit.css: the figure kit's furniture, for the helpers in kit.js.
+   How words, numbers and lines are set inside a figure, word buttons under a figure, a readout
+   line, the slider a reader drags, and the transparent hit areas that make parts of a figure
+   clickable. Colour comes only from the post's symbols; everything else is grey. */
+
+figure.fig { --grid: #d9d9d9; }
+
+/* words and numbers inside a figure: the body serif, upright, figures lining and tabular */
+figure.fig svg text { font-size: 0.8rem; font-variant-numeric: lining-nums tabular-nums; }
+/* a thin white edge keeps a word legible where a line passes behind it */
+figure.fig svg text { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+figure.fig svg .lab { font-size: 0.8rem; fill: var(--soft); }
+figure.fig svg .num { font-size: 0.8rem; fill: var(--ink); }
+figure.fig svg .big { font-size: 0.95rem; }
+figure.fig svg .ink { fill: var(--ink); }
+figure.fig svg .c-red { fill: var(--red); }
+figure.fig svg .c-blue { fill: var(--blue); }
+figure.fig svg .c-yellow { fill: var(--yellow); }
+figure.fig .fsym { font-size: 0.82rem; }
+
+/* lines: light grey rules for axes and guides, thin coloured strokes for curves and connectors */
+svg .axis { stroke: var(--grid); stroke-width: 1; fill: none; }
+svg .guide { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+svg .s-ink, svg .s-red, svg .s-blue, svg .s-yellow { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+svg .s-ink { stroke: var(--ink); }
+svg .s-red { stroke: var(--red); }
+svg .s-blue { stroke: var(--blue); }
+svg .s-yellow { stroke: var(--yellow); }
+svg .s-soft { stroke: var(--soft); fill: none; stroke-width: 1.5; }
+svg .s-thin { stroke-width: 1; }
+
+/* tints: the same hue, light, for what is context rather than the quantity shown */
+svg .t-ink { fill: var(--ink); fill-opacity: 0.13; }
+svg .t-red { fill: var(--red); fill-opacity: 0.2; }
+svg .t-blue { fill: var(--blue); fill-opacity: 0.16; }
+svg .t-yellow { fill: var(--yellow); fill-opacity: 0.1; }
+svg .t-grid { fill: var(--grid); }
+
+/* controls are words, set like the text, with a short rule under the one that is on */
+.ctl { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.3rem 1.3rem; margin: 1rem 0 0; font-size: 0.9rem; }
+.ctl button {
+  font: inherit; color: var(--ink); background: none; border: 0; padding: 0.15rem 0; cursor: pointer;
+  border-bottom: 1px solid transparent; font-variant-numeric: lining-nums tabular-nums;
+}
+.ctl button[aria-pressed="true"] { border-bottom-color: var(--ink); }
+.ctl button:disabled { color: var(--soft); cursor: default; border-bottom-color: transparent; }
+.ctl button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ctl .say { color: var(--soft); }
+@media (hover: hover) and (pointer: fine) { .ctl button:not(:disabled):hover { border-bottom-color: var(--soft); } }
+
+/* one line of words under a figure, saying what it shows now */
+.readout { text-align: center; font-size: 0.9rem; margin: 0.8rem auto 0; min-height: 1.5em; max-width: var(--measure); hyphens: none; font-variant-numeric: lining-nums tabular-nums; }
+.readout .quiet { color: var(--soft); }
+
+/* the slider: a thin track, a small round thumb, the value as a number beside its symbol */
+.slider {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2rem 0.75rem;
+  margin: 1.1rem auto 0; font-size: 0.9rem; font-variant-numeric: lining-nums tabular-nums;
+}
+.slider-name { display: inline-flex; align-items: baseline; gap: 0.4em; white-space: nowrap; min-width: 4em; }
+.nw { white-space: nowrap; }
+.slider-end { color: var(--soft); font-size: 0.8rem; }
+.slider .say { color: var(--soft); }
+.slider-after { color: var(--soft); white-space: nowrap; }
+.slider-track {
+  position: relative; flex: 1 1 6rem; max-width: 16rem; min-width: 6rem; height: 28px;
+  cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none;
+}
+.slider-rail, .slider-fill { position: absolute; left: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; }
+.slider-rail { right: 0; background: #d9d9d9; }
+.slider-fill { background: var(--ink); }
+.slider-thumb {
+  position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: var(--ink); transition: transform 150ms var(--ease-out);
+}
+.slider-track.is-dragging { cursor: grabbing; }
+.slider-track.is-dragging .slider-thumb { transform: scale(1.15); }
+.slider-track:focus-visible .slider-thumb { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .slider-track:hover .slider-rail { background: #c2c2c2; } }
+@media (prefers-reduced-motion: reduce) { .slider-thumb { transition: none; } }
+
+/* a figure with a control beside it, the control going under it on a phone */
+.figrow { display: flex; align-items: flex-end; gap: 1.5rem; }
+.figrow > .grow { flex: 1; min-width: 0; }
+@media (max-width: 700px) { .figrow { flex-direction: column; align-items: stretch; } }
+
+svg .hit { fill: transparent; cursor: pointer; }
+svg .hit:focus-visible { fill: rgba(29, 29, 31, 0.05); }

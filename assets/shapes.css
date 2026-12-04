@@ -1,0 +1,25 @@
+:root {
+  --ink: #1c1b19;
+  --red: #c9372c;
+  --yellow: #eeb022;
+  --blue: #22559c;
+}
+
+.sh { display: inline-block; vertical-align: -0.06em; flex: none; background: var(--ink); }
+.c-red { background: var(--red); }
+.c-yellow { background: var(--yellow); }
+.c-blue { background: var(--blue); }
+.c-black { background: var(--ink); }
+
+.sh-triangle { width: 0.78em; height: 0.68em; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.sh-square { width: 0.64em; height: 0.64em; }
+.sh-disc { width: 0.66em; height: 0.66em; border-radius: 50%; }
+.sh-bar { width: 1.05em; height: 0.36em; vertical-align: 0.1em; }
+.sh-half-disc { width: 0.74em; height: 0.37em; border-radius: 0.37em 0.37em 0 0; vertical-align: 0.05em; }
+.sh-quarter-disc { width: 0.6em; height: 0.6em; border-radius: 0 0.6em 0 0; }
+.sh-diamond { width: 0.5em; height: 0.5em; transform: rotate(45deg); margin: 0 0.1em; }
+.sh-ring { width: 0.66em; height: 0.66em; border-radius: 50%; background: none; border: 0.12em solid var(--ink); box-sizing: border-box; }
+.sh-ring.c-red { border-color: var(--red); }
+.sh-ring.c-yellow { border-color: var(--yellow); }
+.sh-ring.c-blue { border-color: var(--blue); }
+.sh-ring.c-black { border-color: var(--ink); }

@@ -1,0 +1,70 @@
+/* post.css: the credit essay's own furniture, linked after the shared styles.
+   The problem box, the asides with formulas, the tables, the listing, the exercises and the dock.
+   post.js and the figures add the classes used here. */
+
+/* the problem, set off by two thin rules */
+.col > blockquote { margin: 1.8rem 0; padding: 1rem 0; border: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.col > blockquote p:last-child { margin: 0; }
+
+/* an aside may hold paragraphs and small formulas */
+.aside > p:last-child { margin-bottom: 0; }
+
+/* words under a figure that work a sum out */
+.arith, .readout { hyphens: none; }
+.arith { text-align: center; font-size: 0.95rem; margin: 0.9rem auto 0; max-width: var(--measure); min-height: 1.8em; font-variant-numeric: lining-nums tabular-nums; }
+.arith .quiet { color: var(--soft); }
+
+/* the two tables */
+table.tab { margin: 0 auto; }
+table.tab th:first-child, table.tab td:first-child { text-align: right; }
+table.tab td { white-space: nowrap; }
+table.tab tr.you td { border-top: 1px solid var(--ink); }
+table.tab tr.you th { color: var(--ink); }
+.tabwrap { overflow-x: auto; }
+@media (max-width: 560px) { table.tab tr.you th { white-space: normal; } }
+
+/* the listing: each line hangs under its own indent, the names coloured by their symbols' inks */
+.listing { margin: 1.6rem 0; font-family: var(--code); font-size: 0.78rem; line-height: 1.55; hyphens: none; }
+.listing pre { margin: 0; font-size: inherit; white-space: pre-wrap; overflow-x: visible; }
+.listing .ln { display: block; padding-left: calc(var(--i, 0) * 1ch + 4ch); text-indent: -4ch; min-height: 1.55em; }
+@media (max-width: 560px) { .listing { font-size: 0.66rem; } }
+.listing .c { color: var(--soft); }
+.listing .out { color: var(--ink); }
+.listing .v-r { color: var(--blue); }
+.listing .v-V { color: var(--yellow); }
+.listing .v-d { color: var(--red); }
+.listing .v-A { box-shadow: inset 0 -1px 0 var(--ink); }
+.listing + p { font-size: 0.86rem; }
+
+/* exercises: a number that turns into an ink disc when the page has seen it done */
+.col ol.ex { list-style: none; padding: 0; margin: 0; counter-reset: ex; }
+ol.ex > li { position: relative; padding: 0 0 1.2rem 2.4rem; margin: 0; counter-increment: ex; }
+ol.ex > li::before { content: counter(ex); position: absolute; left: 0; top: 0.05rem; font-size: 1rem; line-height: 1.5rem; color: var(--soft); width: 1.5rem; text-align: center; }
+ol.ex .done { display: none; color: var(--ink); }
+ol.ex li.is-done .done { display: block; margin-top: 0.3rem; }
+ol.ex li.is-done::before { color: var(--paper); background: var(--ink); height: 1.5rem; font-size: 0.85rem; border-radius: 50%; }
+ol.ex input { font: inherit; width: 3.2rem; text-align: center; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 0 0.2rem; }
+ol.ex input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+ol.ex button { font: inherit; background: none; border: 0; border-bottom: 1px solid var(--soft); padding: 0; cursor: pointer; color: var(--ink); }
+ol.ex button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.say-no { color: var(--soft); margin-left: 0.5rem; }
+
+/* a quiet readout at the foot of the window, with the two dials, so they are always to hand:
+   white, a hairline above, no card */
+.dock {
+  position: fixed; right: 1.2rem; bottom: 1rem; z-index: 10;
+  display: flex; align-items: baseline; gap: 1.1rem; padding: 0.35rem 0.2rem 0.3rem; font-size: 0.9rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  background: var(--paper); border-top: 1px solid var(--faint);
+  opacity: 0; pointer-events: none; transition: opacity 200ms var(--ease-out);
+}
+.dock.on { opacity: 1; pointer-events: auto; }
+.dock button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--soft); }
+.dock button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .dock button:hover, ol.ex button:hover { color: var(--ink); } }
+@media (prefers-reduced-motion: reduce) { .dock { transition: none; } }
+@media (max-width: 700px) {
+  /* on a phone the dials sit in a strip along the foot of the window, not over the words */
+  .dock { left: 0; right: 0; bottom: 0; justify-content: center; padding: 0.45rem 1rem calc(0.45rem + env(safe-area-inset-bottom)); }
+  main { padding-bottom: 8rem; }
+}

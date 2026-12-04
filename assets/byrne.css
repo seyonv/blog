@@ -1,0 +1,421 @@
+/* The house style: a quiet page on white, set in Caslon, with the mathematics typeset by KaTeX.
+   Nothing outside the maths is italic. A few symbols a post is about carry a colour, the same
+   colour in the text, in the formulas and in the figures; the post's notation list says which.
+
+   Inks: --ink for words, --soft for what is secondary, and five symbol colours, each at least
+   4.5:1 on white. lib/symbols.mjs reads the symbol colours from here, so they are set once. */
+
+@font-face { font-family: "Caslon"; src: url("fonts/caslon.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Caslon"; src: url("fonts/caslon-bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: "Caslon Display"; src: url("fonts/caslon-display.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Caslon"; src: url("fonts/greek-normal.woff2") format("woff2"); font-style: normal; unicode-range: U+0370-03FF; font-display: block; }
+@font-face { font-family: "Courier Prime"; src: url("fonts/courier.woff2") format("woff2"); font-display: block; }
+
+:root {
+  --paper: #fff;
+  --ink: #1d1d1f;
+  --soft: #6e6e73;                    /* 5.1:1 on white */
+  --faint: rgba(29, 29, 31, 0.12);    /* rules and empty places */
+  --lit: rgba(29, 29, 31, 0.08);      /* behind a symbol whose twin is pointed at */
+
+  --red: #c0392b;
+  --blue: #1f5aa6;
+  --yellow: #9a6700;                  /* an ochre: yellow itself does not read on white */
+  --green: #1e7a3c;
+
+  --ring: rgba(29, 29, 31, 0.4);      /* the focus ring */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --text: "Caslon", Georgia, serif;
+  --display: "Caslon Display", "Caslon", Georgia, serif;
+  --code: "Courier Prime", Courier, monospace;
+  --measure: 34rem;
+  --wide: 52rem;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 19px; background: var(--paper); -webkit-text-size-adjust: 100%; }
+@media (min-width: 900px) { html { font-size: 20px; } }
+@media (min-width: 1300px) { html { font-size: 21px; } }
+body {
+  margin: 0; color: var(--ink); background: var(--paper); font-family: var(--text); line-height: 1.55;
+  font-feature-settings: "kern", "liga"; font-variant-numeric: lining-nums; font-synthesis: none;
+  text-rendering: optimizeLegibility; overflow-x: hidden;
+}
+main { padding: 0 1.1rem 6rem; }
+.col { max-width: var(--measure); margin: 0 auto; }
+p { margin: 0 0 1rem; hyphens: auto; text-wrap: pretty; }
+.col { hanging-punctuation: first; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; text-decoration-color: var(--soft); }
+/* every interactive thing shows the same ring when it is reached from the keyboard */
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+/* Emphasis is weight, never slant. */
+i, em, cite, dfn, var, address { font-style: normal; }
+em, dfn { font-weight: 600; }
+b, strong { font-weight: 700; }
+::selection { background: rgba(31, 90, 166, 0.16); }
+
+/* the way back to the list of posts */
+.home { display: inline-block; margin: 1.1rem 0 0 1.1rem; font-size: 0.85rem; color: var(--soft); text-decoration: none; }
+
+/* ------------------------------------------------------------------ title */
+.title-page { max-width: var(--measure); margin: 0 auto; padding: 3.6rem 0 0.4rem; }
+.title-page h1 {
+  font-family: var(--display); font-weight: 400; font-size: clamp(2.1rem, 5.6vw, 2.9rem);
+  line-height: 1.08; letter-spacing: -0.005em; margin: 0 0 1.1rem; text-wrap: balance;
+}
+.title-page .stand { margin: 0 0 1.2rem; font-size: 1.06rem; line-height: 1.5; hyphens: manual; }
+.title-page .byline { font-size: 0.88rem; color: var(--soft); margin: 0; }
+.title-page .byline time { white-space: nowrap; }
+.title-page .reading { font-size: 0.88rem; color: var(--soft); margin: 0.15rem 0 0; }
+.title-page .links { font-size: 0.88rem; margin: 0.3rem 0 0; color: var(--soft); }
+.title-page .links a { margin-right: 0.8rem; }
+
+/* the notation: each coloured symbol and what it stands for */
+.notation { max-width: var(--measure); margin: 2rem auto 2.4rem; padding-top: 1rem; border-top: 1px solid var(--faint); font-size: 0.9rem; }
+.notation h2 { font-family: var(--text); font-weight: 400; font-size: 0.9rem; color: var(--soft); margin: 0 0 0.5rem; }
+.notation dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 2rem; margin: 0; }
+.notation dl > div { display: grid; grid-template-columns: 2.4rem 1fr; align-items: baseline; }
+.notation dt, .notation dd { margin: 0; }
+@media (max-width: 560px) { .notation dl { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------------------------ sections */
+section.prop { margin: 3.6rem auto 0; }
+.prop-head {
+  max-width: var(--measure); margin: 0 auto 1.1rem; font-family: var(--text); font-weight: 400;
+  font-size: 1.42rem; line-height: 1.25; text-wrap: balance;
+}
+.prop-head .no { display: inline-block; min-width: 1.6rem; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
+.prop-head { position: relative; }
+
+/* the "#" in the gutter beside a heading: shown when the heading is pointed at, or reached by Tab */
+.anchor {
+  position: absolute; left: -1.05rem; top: 0; color: var(--soft); text-decoration: none;
+  font-size: 0.9em; opacity: 0;
+}
+.prop-head:hover .anchor, .anchor:focus-visible { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .anchor:hover { color: var(--ink); } }
+@media (hover: none) { .anchor:not(:focus-visible) { display: none; } }
+.copied {
+  position: absolute; z-index: 20; font-size: 0.72rem; color: var(--soft); background: var(--paper);
+  white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 150ms ease-out;
+}
+.copied.on { opacity: 1; }
+
+/* what a link lands on stands clear of the top of the screen, and of the bar on a narrow one */
+[id], h2 { scroll-margin-top: 1.5rem; }
+@media (max-width: 1279px) { [id], h2 { scroll-margin-top: 3.8rem; } }
+.col h3 { font-weight: 700; font-size: 1rem; margin: 2rem 0 0.6rem; }
+
+/* ------------------------------------------------------------------ maths
+   KaTeX sets the formulas. A display formula wider than the column scrolls inside itself,
+   never the page. */
+.katex { font-size: 1.06em; text-rendering: auto; }
+.eq { margin: 1.4rem 0 1.5rem; overflow-x: auto; overflow-y: hidden; }
+.eq .katex-display { margin: 0; padding: 0.3rem 0; }
+.eq.worked .katex { font-size: 1em; }
+.eq.small { margin: 0.7rem 0; }
+.eq.small .katex { font-size: 0.95em; }
+.eq.big .katex { font-size: 1.2em; }
+/* a formula wider than a phone scrolls, and its number stays clear of it, at the far end */
+@media (max-width: 560px) {
+  .eq .katex { font-size: 0.92em; }
+  .eq.worked .katex { font-size: 0.88em; }
+  .eq .katex-html { min-width: max-content; }
+  .eq .katex-html:has(> .katex-tag) { padding-right: 1.8em; }
+}
+
+/* a symbol with a twin lights, with its twins, when one of them is pointed at or focused */
+[data-tw] { border-radius: 2px; }
+[data-tw].is-lit, [data-tw]:focus-visible { background-color: var(--lit); outline: none; }
+@media (hover: hover) and (pointer: fine) {
+  .katex [data-tw], .q { transition: background-color 150ms ease; }
+}
+@media (prefers-reduced-motion: reduce) { .katex [data-tw], .q { transition: none; } }
+
+/* a symbol in a sentence or a label, outside a formula: its letter, then perhaps its number */
+.q { white-space: nowrap; padding: 0 0.04em; }
+.q > sub, .q > sup { font-family: KaTeX_Main, var(--text); font-size: 0.72em; line-height: 0; }
+.q > sub { margin-left: -0.1em; }
+.q .n { margin-left: 0.25em; }
+
+/* ------------------------------------------------------------------ live numbers */
+.cell { font-variant-numeric: lining-nums tabular-nums; }
+.cell.is-input {
+  cursor: ew-resize; touch-action: none; padding: 0 0.08em; border-bottom: 1px dashed var(--ink);
+  user-select: none; -webkit-user-select: none;
+}
+.cell.is-input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+html.is-scrubbing, html.is-scrubbing * { cursor: ew-resize !important; }
+
+/* ------------------------------------------------------------------ definitions and asides */
+.def { display: block; margin: 0.1rem 0 1.1rem 1.6rem; font-size: 0.86rem; line-height: 1.5; }
+.def b { font-weight: 600; }
+.def + .def { margin-top: -0.7rem; }
+.aside { font-size: 0.92rem; line-height: 1.5; margin: 1.2rem 0 1.4rem; padding-left: 1.6rem; }
+
+/* ------------------------------------------------------------------ side notes
+   Narrow: the note is set small under the paragraph that cites it.
+   Wide: the column becomes two tracks, and each note stands in the right margin beside its paragraph. */
+.sn-ref { font-size: 0.68em; line-height: 0; margin-left: 0.06em; }
+.sn-ref a { text-decoration: none; }
+.sn { display: block; margin: -0.3rem 0 1.1rem 1.6rem; font-size: 0.8rem; line-height: 1.45; color: var(--ink); }
+.sn-no { font-size: 0.85em; vertical-align: 0.3em; margin-right: 0.15em; }
+.sn:target { background: var(--lit); }
+@media (hover: hover) and (pointer: fine) { .sn-ref a:hover { text-decoration: underline; } }
+@media (min-width: 1200px) {
+  .col:has(> .sn) { display: grid; grid-template-columns: minmax(0, 1fr) 0; }
+  .col:has(> .sn) > * { grid-column: 1; min-width: 0; }
+  .col:has(> .sn) > .sn {
+    grid-column: 2; align-self: start; margin: 0.15rem 0 1rem 1.6rem;
+    width: min(11rem, calc((100vw - var(--measure)) / 2 - 3rem)); color: var(--soft);
+  }
+  /* a grid does not collapse margins, so take back the paragraph's 1rem above these */
+  .col:has(> .sn) > .eq { margin-top: 0.4rem; }
+  .col:has(> .sn) > .aside { margin-top: 0.2rem; }
+  .col:has(> .sn) > .try { margin-top: 0.6rem; }
+}
+
+/* ------------------------------------------------------------------ pressable things
+   Each gives a little under the finger: a quick, short scale that settles with an ease-out. */
+.cite .copy, .try summary, .ctl button, .dock button, ol.ex button {
+  transition: transform 160ms var(--ease-out);
+}
+.cite .copy:active, .try summary:active, .ctl button:active, .dock button:active, ol.ex button:active {
+  transform: scale(0.97);
+}
+
+/* ------------------------------------------------------------------ try it yourself */
+.try { margin: 1.6rem 0 1.8rem; padding: 0.8rem 0 0.1rem; border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
+.try::before { content: "Try it before reading on."; display: block; color: var(--soft); font-size: 0.85rem; margin-bottom: 0.4rem; }
+.try details { margin: 0 0 0.9rem; }
+.try summary {
+  display: inline-block; cursor: pointer; list-style: none; font-size: 0.92rem;
+  padding: 0.1rem 0; border-bottom: 1px solid var(--soft);
+}
+.try summary::-webkit-details-marker { display: none; }
+.try summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.try details[open] summary { display: none; }
+.try details > :not(summary) { margin-top: 0; }
+/* opened with the pointer, the answer comes up gently; opened from the keyboard, it is simply there */
+.try details.by-pointer[open] > :not(summary) { animation: answer 200ms var(--ease-out); }
+@keyframes answer { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes answer { from { opacity: 0; } }
+}
+@media (hover: hover) and (pointer: fine) { .try summary:hover { border-bottom-color: var(--ink); } }
+
+/* ------------------------------------------------------------------ figures */
+figure.fig { margin: 2.4rem auto 2.6rem; max-width: var(--measure); }
+figure.fig.wide { max-width: var(--wide); }
+figure.fig .body { position: relative; }
+figure.fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+figure.fig figcaption { max-width: var(--measure); margin: 1rem auto 0; font-size: 0.84rem; line-height: 1.45; }
+figure.fig figcaption .lbl, .fig-no { font-weight: 600; }
+/* a table's caption, under it */
+.col > p.tcap { font-size: 0.84rem; line-height: 1.45; margin: -0.4rem 0 1.8rem; }
+.tcap .lbl { font-weight: 600; }
+
+/* words and symbols inside figures */
+svg text { font-family: var(--text); fill: var(--ink); }
+svg .lab { font-size: 14px; fill: var(--soft); }
+svg .num { font-size: 15px; font-variant-numeric: lining-nums tabular-nums; }
+svg .big { font-size: 20px; }
+svg .handle { cursor: grab; }
+svg .handle:active { cursor: grabbing; }
+svg :focus { outline: none; }
+svg :focus-visible > .focus-ring, svg .focus-ring { fill: none; stroke: none; }
+svg :focus-visible > .focus-ring { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+/* a symbol set by KaTeX inside a figure */
+svg foreignObject { overflow: visible; }
+.fsym { display: flex; height: 100%; align-items: center; white-space: nowrap; line-height: 1; font-size: 17px; color: var(--ink); }
+.fsym.at-start { justify-content: flex-start; }
+.fsym.at-middle { justify-content: center; }
+.fsym.at-end { justify-content: flex-end; }
+
+/* ------------------------------------------------------------------ tables
+   Two rules, figures in columns. */
+table { border-collapse: collapse; margin: 1.4rem auto 1.6rem; font-size: 0.92rem; font-variant-numeric: lining-nums tabular-nums; }
+.col > table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; }
+table th, table td { padding: 0.28rem 0.75rem; text-align: right; }
+table th:first-child, table td:first-child { text-align: left; }
+table th { font-weight: 400; color: var(--soft); vertical-align: bottom; }
+table thead th { border-bottom: 1px solid var(--ink); }
+table tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+@media (max-width: 560px) {
+  table { font-size: 0.78rem; }
+  table th, table td { padding: 0.28rem 0.32rem; }
+}
+
+/* ------------------------------------------------------------------ code */
+code { font-family: var(--code); font-size: 0.88em; hyphens: none; }
+pre { margin: 1.6rem 0; padding: 0.9rem 1rem; background: #f6f6f7; border-radius: 4px; overflow-x: auto; font-family: var(--code); font-size: 0.78rem; line-height: 1.55; }
+pre code { font-size: inherit; }
+@media (max-width: 560px) { pre { font-size: 0.7rem; padding: 0.8rem 0.7rem; } }
+
+/* ------------------------------------------------------------------ lists and quotations */
+.col ul, .col ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+.col li { margin-bottom: 0.3rem; }
+blockquote { margin: 1.4rem 0; padding-left: 1.2rem; border-left: 2px solid var(--faint); }
+
+/* ------------------------------------------------------------------ the end matter */
+.col ol.refs { font-size: 0.86rem; line-height: 1.5; padding-left: 1.6rem; margin: 0; }
+.refs li { margin-bottom: 0.7rem; padding-left: 0.2rem; }
+.refs li::marker { font-variant-numeric: lining-nums tabular-nums; color: var(--soft); }
+.refs em { font-weight: 400; }
+.refs a { overflow-wrap: anywhere; color: var(--soft); }
+.refs li:target { background: var(--lit); }
+
+.back { max-width: var(--measure); margin: 3.4rem auto 0; padding-top: 1.6rem; border-top: 1px solid var(--faint); font-size: 0.86rem; line-height: 1.5; }
+.back h2 { font-family: var(--text); font-weight: 400; font-size: 1rem; margin: 0 0 0.6rem; }
+.back > div + div { margin-top: 2rem; }
+
+.cite pre { margin: 0.4rem 0 0; font-size: 0.72rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cite .copy {
+  display: inline-grid; font: inherit; color: var(--ink); background: none; border: 0; padding: 0.15rem 0;
+  margin-top: 0.5rem; cursor: pointer; text-align: left;
+}
+/* the three labels share one place and cross-fade, each underlined to its own length */
+.cite .copy > span { grid-area: 1 / 1; justify-self: start; border-bottom: 1px solid var(--soft); opacity: 0; transition: opacity 150ms var(--ease-out); }
+.cite .copy[data-state="idle"] .idle, .cite .copy[data-state="done"] .done, .cite .copy[data-state="fail"] .fail { opacity: 1; }
+.cite .copy:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .cite .copy:hover > span { border-bottom-color: var(--ink); } }
+@media (prefers-reduced-motion: reduce) { .cite .copy > span { transition: none; } }
+
+.col ol.revisions, ol.revisions { list-style: none; padding: 0; margin: 0; }
+.revisions li { display: grid; grid-template-columns: 8.2rem 1fr; gap: 0 0.8rem; margin-bottom: 0.35rem; }
+.revisions time { color: var(--soft); }
+@media (max-width: 560px) { .revisions li { grid-template-columns: 1fr; } }
+
+.finis { margin: 2.6rem 0 0; color: var(--soft); }
+
+/* ------------------------------------------------------------------ the list of posts */
+.index-head .byline { margin: 0 0 0.5rem; }
+.index-head h1 { margin: 0; }
+.contents { max-width: var(--measure); margin: 2.8rem auto 0; padding: 0; list-style: none; }
+.contents li { margin: 0 0 2.6rem; }
+.contents h2 { font-family: var(--text); font-weight: 400; font-size: 1.42rem; line-height: 1.25; margin: 0 0 0.5rem; text-wrap: balance; }
+.contents h2 a { text-decoration: none; }
+.contents .stand { margin: 0 0 0.45rem; font-size: 0.95rem; line-height: 1.5; }
+.contents .when { margin: 0; font-size: 0.85rem; color: var(--soft); }
+.contents li.none { color: var(--soft); }
+@media (hover: hover) and (pointer: fine) { .contents h2 a:hover { text-decoration: underline; } .home:hover { color: var(--ink); } }
+
+/* ------------------------------------------------------------------ figure inks */
+.k-ink, .k-black { fill: var(--ink); }
+.k-red { fill: var(--red); }
+.k-yellow { fill: var(--yellow); }
+.k-blue { fill: var(--blue); }
+.k-green { fill: var(--green); }
+svg .tw { transition: opacity 140ms var(--ease-out); }
+svg.lit-some .tw:not(.is-lit) { opacity: 0.18; }
+@media (prefers-reduced-motion: reduce) { svg .tw { transition: none; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ------------------------------------------------------------------ the contents
+   From 1280px the contents stand in the left margin, level with the first section, and stay
+   in view. A hairline rail runs beside them: it fills from the top as the reader goes down the
+   page, and a short dark mark sits beside the section being read. At 1200 the margin is too
+   narrow for the titles, so below 1280 the contents live behind the bar at the top instead. */
+.article { display: flow-root; }
+.toc { display: none; hyphens: manual; }
+.toc ol, .toc ul, .bar-panel ol, .bar-panel ul { list-style: none; margin: 0; padding: 0; }
+.toc a, .bar-panel a {
+  display: grid; grid-template-columns: 1.35rem 1fr; padding: 0.2rem 0; color: var(--soft);
+  text-decoration: none; line-height: 1.4;
+}
+.toc .no, .bar-panel .no, .bar-now .no { font-variant-numeric: lining-nums tabular-nums; color: var(--soft); }
+.toc .t, .bar-panel .t { grid-column: 2; }
+.toc a[aria-current="true"], .bar-panel a[aria-current="true"] { color: var(--ink); }
+.toc-end, .bar-panel .toc-end { margin-top: 0.9rem !important; }
+@media (hover: hover) and (pointer: fine) { .toc a:hover, .bar-panel a:hover { color: var(--ink); } }
+
+@media (min-width: 1280px) {
+  .toc { display: block; position: sticky; top: -1.2rem; height: 0; z-index: 2; }
+  .toc-in {
+    position: absolute; top: 3.6rem; right: calc(50% + var(--measure) / 2 + 2.2rem);
+    width: min(13rem, calc(50% - var(--measure) / 2 - 3.4rem));
+    max-height: calc(100vh - 4.8rem); overflow-y: auto; scrollbar-width: none;
+    font-size: 0.85rem; transition: opacity 200ms ease-out;
+  }
+  .toc-in::-webkit-scrollbar { display: none; }
+  /* a figure wider than the column passes under the contents: they step aside for it */
+  .toc.is-covered .toc-in { opacity: 0; pointer-events: none; }
+  .toc.is-covered .toc-in:focus-within { opacity: 1; pointer-events: auto; }
+}
+.toc-list { position: relative; padding-left: 0.95rem; }
+.rail { position: absolute; left: 0; top: 0.2rem; bottom: 0.2rem; width: 1px; background: var(--faint); }
+.rail .fill, .rail .mark { position: absolute; left: 0; top: 0; width: 1px; }
+.rail .fill { height: 100%; background: rgba(29, 29, 31, 0.22); transform: scaleY(0); transform-origin: top; }
+.rail .mark { height: 0; background: var(--ink); transition: transform 200ms var(--ease-out), height 200ms var(--ease-out); }
+
+/* the bar: on narrow screens, once the title has gone by, the section being read and a way to the rest */
+.bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: var(--paper);
+  border-bottom: 1px solid var(--faint); font-size: 0.85rem; hyphens: manual;
+  transform: translateY(-100%); visibility: hidden;
+  transition: transform 180ms ease-out, visibility 0s linear 180ms;
+}
+.bar.on { transform: none; visibility: visible; transition: transform 180ms ease-out; }
+.bar-in { display: flex; align-items: baseline; gap: 1rem; max-width: var(--measure); margin: 0 auto; padding: 0.55rem 1.1rem 0.5rem; }
+.bar-now { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-now .no { margin-right: 0.7em; }
+.bar-btn {
+  font: inherit; color: var(--ink); background: none; border: 0; padding: 0.1rem 0; cursor: pointer;
+  border-bottom: 1px solid var(--soft); flex: none;
+}
+.bar-panel {
+  max-width: var(--measure); margin: 0 auto; padding: 0.2rem 1.1rem 1rem;
+  max-height: calc(100vh - 3rem); overflow-y: auto; overscroll-behavior: contain;
+  opacity: 0; transform: translateY(-4px); transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+.bar-panel.on { opacity: 1; transform: none; }
+.bar-panel a { padding: 0.32rem 0; }
+@media (min-width: 1280px) { .bar { display: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .bar, .bar.on, .bar-panel { transition: none; }
+  .rail .mark, .toc-in { transition: none; }
+}
+
+/* ------------------------------------------------------------------ previews
+   A note, a reference or an equation shown in a small card where its link is pointed at. */
+.peek {
+  position: absolute; z-index: 40; width: max-content; max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.65rem 0.85rem; background: var(--paper); border: 1px solid var(--faint); border-radius: 4px;
+  box-shadow: 0 6px 20px rgba(29, 29, 31, 0.06); font-size: 0.8rem; line-height: 1.45; color: var(--ink);
+  opacity: 0; transform: scale(0.97); pointer-events: none; hyphens: manual;
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+.peek.on { opacity: 1; transform: none; pointer-events: auto; }
+.peek.instant { transition: none; }
+.peek.is-eq { max-width: min(36rem, calc(100vw - 2rem)); overflow-x: auto; font-size: 0.95rem; }
+.peek .eq { margin: 0; }
+.peek a { color: var(--soft); overflow-wrap: anywhere; }
+.peek .katex-tag { display: none; }
+.is-pointed { background: var(--lit); }
+@media (prefers-reduced-motion: reduce) { .peek { transition: opacity 150ms ease-out; transform: none; } }
+
+/* ------------------------------------------------------------------ the posts before and after */
+.pager {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2rem; max-width: var(--measure);
+  margin: 4rem auto 0; font-size: 0.9rem; hyphens: manual;
+}
+.pager .next { grid-column: 2; text-align: right; }
+.pager .lab, .pager time { display: block; font-size: 0.8rem; color: var(--soft); }
+.pager a { display: block; margin: 0.15rem 0 0.2rem; line-height: 1.3; text-decoration: none; text-wrap: balance; }
+@media (hover: hover) and (pointer: fine) { .pager a:hover { text-decoration: underline; } }
+@media (max-width: 560px) {
+  .pager { grid-template-columns: 1fr; }
+  .pager .next { grid-column: 1; text-align: left; }
+}
+
+/* ------------------------------------------------------------------ print */
+@media print {
+  html { font-size: 11pt; }
+  .home, .toc, .bar, .dock, .peek, .copied, .anchor, .cite .copy, .ctl, .pager { display: none !important; }
+  main { padding: 0; }
+  .col p a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; color: var(--soft); overflow-wrap: anywhere; }
+  .eq, figure, table, pre, .try, .sn { break-inside: avoid; }
+  .prop-head { break-after: avoid; }
+}
