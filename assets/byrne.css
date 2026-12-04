@@ -94,7 +94,7 @@ section.sub { margin: 2.6rem auto 0; }
 section.sub section.sub { margin-top: 2rem; }
 h3.prop-head { font-size: 1.2rem; line-height: 1.3; margin-bottom: 0.9rem; }
 h4.prop-head { font-size: 1.05rem; line-height: 1.35; margin-bottom: 0.75rem; }
-h3.prop-head .no, h4.prop-head .no { min-width: 0; margin-right: 0.6em; font-weight: 400; }
+h3.prop-head .no { min-width: 0; margin-right: 0.6em; font-weight: 400; }
 
 /* the "#" in the gutter beside a heading: shown when the heading is pointed at, or reached by Tab */
 .anchor {
@@ -340,8 +340,9 @@ svg.lit-some .tw:not(.is-lit) { opacity: 0.18; }
 /* a section's subsections hang under its title, not its number, a little smaller */
 .toc .toc-sub, .bar-panel .toc-sub { padding-left: 1.35rem; font-size: 0.8rem; }
 .toc .toc-sub a, .bar-panel .toc-sub a { grid-template-columns: 1.7rem 1fr; padding: 0.12rem 0; }
+/* a #### has no number: its title lines up under its parent's title */
 .toc .toc-sub .toc-sub, .bar-panel .toc-sub .toc-sub { padding-left: 1.7rem; }
-.toc .toc-sub .toc-sub a, .bar-panel .toc-sub .toc-sub a { grid-template-columns: max-content 1fr; column-gap: 0.6em; }
+.toc .toc-sub .toc-sub a, .bar-panel .toc-sub .toc-sub a { display: block; }
 /* with the script, only the section being read is open; what opens fades in, and nothing moves */
 .toc.is-live .toc-sub { display: none; }
 .toc.is-live li.is-open > .toc-sub { display: block; }
