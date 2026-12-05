@@ -49,6 +49,7 @@ p { margin: 0 0 1rem; hyphens: auto; text-wrap: pretty; }
 .col { hanging-punctuation: first; }
 /* links: a thin underline set below the descenders, half-tone until pointed at */
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: rgba(29, 29, 31, 0.38); }
+a:visited { text-decoration-color: rgba(29, 29, 31, 0.2); }
 @media (hover: hover) and (pointer: fine) { a:hover { text-decoration-color: var(--ink); } }
 /* every interactive thing shows the same ring when it is reached from the keyboard */
 a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
