@@ -485,24 +485,29 @@
     doc.addEventListener("click", (e) => triggerOf(e.target) && hide());
   }
 
+  // ------------------------------------------------------------------ copying
+  // A short note above what was clicked, for a moment: "Link copied", "TeX copied".
+  let note, noteTimer;
+  function say(el, words) {
+    if (!note) {
+      note = doc.createElement("span");
+      note.className = "copied";
+      note.setAttribute("role", "status");
+      doc.body.appendChild(note);
+    }
+    note.textContent = words;
+    const r = el.getBoundingClientRect();
+    note.style.left = r.left + root.scrollX + "px";
+    note.style.top = r.top + root.scrollY - note.offsetHeight - 6 + "px";
+    note.classList.add("on");
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => note.classList.remove("on"), 1200);
+  }
+
   // ------------------------------------------------------------------ heading links
   // The "#" beside a heading copies the section's address and says so for a moment. Where the
   // clipboard is refused, the address is still put in the address bar, and it says that instead.
   function headingLinks() {
-    const note = doc.createElement("span");
-    note.className = "copied";
-    note.setAttribute("role", "status");
-    doc.body.appendChild(note);
-    let timer;
-    function say(a, words) {
-      note.textContent = words;
-      const r = a.getBoundingClientRect();
-      note.style.left = r.left + root.scrollX + "px";
-      note.style.top = r.top + root.scrollY - note.offsetHeight - 6 + "px";
-      note.classList.add("on");
-      clearTimeout(timer);
-      timer = setTimeout(() => note.classList.remove("on"), 1200);
-    }
     doc.addEventListener("click", (e) => {
       const a = e.target.closest && e.target.closest("a.anchor");
       if (!a) return;
@@ -516,6 +521,30 @@
     });
   }
 
+  // ------------------------------------------------------------------ equations as TeX
+  // Each display equation in the text gets a small "TeX" in the gutter beside it, shown while the
+  // equation is pointed at or the button has the keyboard's focus. It copies the equation's TeX,
+  // which the build kept, with each live number as the page shows it now.
+  function equationTex() {
+    doc.querySelectorAll(".col > .eq[data-tex]").forEach((eq) => {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.className = "tex-copy";
+      button.textContent = "TeX";
+      button.setAttribute("aria-label", "Copy this equation as TeX");
+      eq.parentNode.insertBefore(button, eq);
+      button.addEventListener("click", () => {
+        const tex = eq.getAttribute("data-tex").replace(/\\cell\{([^{}]*)\}/g, (whole, id) => {
+          const cell = eq.querySelector('[data-cell="' + id + '"]');
+          return cell && cell.textContent.trim() ? cell.textContent.trim() : id;
+        });
+        const fail = () => say(button, "Could not copy");
+        if (!root.navigator.clipboard) return fail();
+        root.navigator.clipboard.writeText(tex).then(() => say(button, "TeX copied"), fail);
+      });
+    });
+  }
+
   root.B = B;
   root.Byrne = Byrne;
 
@@ -525,5 +554,6 @@
     contents();
     previews();
     headingLinks();
+    equationTex();
   });
 })(window);

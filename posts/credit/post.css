@@ -34,7 +34,6 @@ table.tab tr.you th { color: var(--ink); }
 .listing .v-V { color: var(--yellow); }
 .listing .v-d { color: var(--red); }
 .listing .v-A { box-shadow: inset 0 -1px 0 var(--ink); }
-.listing + p { font-size: 0.86rem; }
 
 /* exercises: a number that turns into an ink disc when the page has seen it done */
 .col ol.ex { list-style: none; padding: 0; margin: 0; counter-reset: ex; }
